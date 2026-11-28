@@ -19,6 +19,7 @@ public partial class GameForm : Form
     private Bird _bird = null!;
 
     private GameState _state = GameState.Ready;
+    private int _score;
 
     public GameForm()
     {
@@ -33,6 +34,7 @@ public partial class GameForm : Form
     /// <summary>Oyunu başlangıç durumuna (hazır ekranı) getirir.</summary>
     private void ResetGame()
     {
+        _score = 0;
         _state = GameState.Ready;
         _bird = new Bird(ClientSize.Width / 4f, ClientSize.Height / 2f);
 
@@ -66,7 +68,7 @@ public partial class GameForm : Form
         Invalidate();
     }
 
-    /// <summary>Bir oyun adımında fizik, hareket ve çarpışmayı günceller.</summary>
+    /// <summary>Bir oyun adımında fizik, hareket, skor ve çarpışmayı günceller.</summary>
     private void UpdateWorld()
     {
         _bird.ApplyGravity();
@@ -87,6 +89,13 @@ public partial class GameForm : Form
 
         foreach (Pipe pipe in _pipes)
         {
+            // Skor: kuş engeli geçtiğinde bir kez puan ver.
+            if (!pipe.Scored && pipe.X + Pipe.Width < _bird.X)
+            {
+                pipe.Scored = true;
+                _score++;
+            }
+
             // Ekran dışına çıkan engeli en sağdaki engelin arkasına taşı.
             if (pipe.IsOffScreen)
             {
@@ -163,6 +172,8 @@ public partial class GameForm : Form
         DrawPipes(g);
         DrawGround(g);
         DrawBird(g);
+        DrawHud(g);
+        DrawOverlay(g);
     }
 
     private void DrawPipes(Graphics g)
@@ -199,5 +210,48 @@ public partial class GameForm : Form
         using var pupil = new SolidBrush(Color.Black);
         g.FillEllipse(eye, b.Right - 14, b.Top + 6, 8, 8);
         g.FillEllipse(pupil, b.Right - 11, b.Top + 8, 4, 4);
+    }
+
+    private void DrawHud(Graphics g)
+    {
+        using var font = new Font("Segoe UI", 16, FontStyle.Bold);
+        using var brush = new SolidBrush(Color.White);
+        using var shadow = new SolidBrush(Color.FromArgb(120, 0, 0, 0));
+        string text = $"Skor: {_score}";
+        g.DrawString(text, font, shadow, 13, 11);
+        g.DrawString(text, font, brush, 12, 10);
+    }
+
+    private void DrawOverlay(Graphics g)
+    {
+        if (_state == GameState.Running)
+        {
+            return;
+        }
+
+        using var dim = new SolidBrush(Color.FromArgb(110, 0, 0, 0));
+        g.FillRectangle(dim, ClientRectangle);
+
+        using var titleFont = new Font("Segoe UI", 24, FontStyle.Bold);
+        using var infoFont = new Font("Segoe UI", 12, FontStyle.Regular);
+        using var white = new SolidBrush(Color.White);
+
+        string title = _state == GameState.Ready ? "FLAPPY BIRD" : "GAME OVER";
+        string info = _state == GameState.Ready
+            ? "Başlamak için SPACE / YUKARI tuşuna bas"
+            : $"Skorun: {_score}\nYeniden başlatmak için ENTER / SPACE";
+
+        DrawCentered(g, title, titleFont, white, -40);
+        DrawCentered(g, info, infoFont, white, 20);
+    }
+
+    private void DrawCentered(Graphics g, string text, Font font, Brush brush, int yOffset)
+    {
+        SizeF size = g.MeasureString(text, font);
+        float x = (ClientSize.Width - size.Width) / 2f;
+        float y = (ClientSize.Height - size.Height) / 2f + yOffset;
+        var format = new StringFormat { Alignment = StringAlignment.Center };
+        g.DrawString(text, font, brush,
+            new RectangleF(0, y, ClientSize.Width, size.Height + 40), format);
     }
 }
