@@ -33,6 +33,9 @@ public partial class GameForm : Form
     /// <summary>Çarpışma hesapları için zemin üstü çizgisinin Y değeri.</summary>
     private int GroundTop => ClientSize.Height - GroundHeight;
 
+    /// <summary>Skora göre artan oyun hızı (isteğe bağlı geliştirme).</summary>
+    private float CurrentSpeed => BaseSpeed + _score * 0.15f;
+
     /// <summary>Oyunu başlangıç durumuna (hazır ekranı) getirir.</summary>
     private void ResetGame()
     {
@@ -81,7 +84,7 @@ public partial class GameForm : Form
             _bird.Reset(0);
         }
 
-        float speed = BaseSpeed;
+        float speed = CurrentSpeed;
         float rightmost = float.MinValue;
         foreach (Pipe pipe in _pipes)
         {
