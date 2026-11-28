@@ -20,10 +20,12 @@ public partial class GameForm : Form
 
     private GameState _state = GameState.Ready;
     private int _score;
+    private int _highScore;
 
     public GameForm()
     {
         InitializeComponent();
+        _highScore = HighScoreStore.Load();
         ResetGame();
         gameTimer.Start();
     }
@@ -121,6 +123,11 @@ public partial class GameForm : Form
     private void EndGame()
     {
         _state = GameState.GameOver;
+        if (_score > _highScore)
+        {
+            _highScore = _score;
+            HighScoreStore.Save(_highScore);
+        }
     }
 
     protected override void OnKeyDown(KeyEventArgs e)
@@ -220,6 +227,10 @@ public partial class GameForm : Form
         string text = $"Skor: {_score}";
         g.DrawString(text, font, shadow, 13, 11);
         g.DrawString(text, font, brush, 12, 10);
+
+        using var smallFont = new Font("Segoe UI", 11, FontStyle.Regular);
+        string hs = $"Rekor: {_highScore}";
+        g.DrawString(hs, smallFont, brush, 12, 42);
     }
 
     private void DrawOverlay(Graphics g)
@@ -239,7 +250,7 @@ public partial class GameForm : Form
         string title = _state == GameState.Ready ? "FLAPPY BIRD" : "GAME OVER";
         string info = _state == GameState.Ready
             ? "Başlamak için SPACE / YUKARI tuşuna bas"
-            : $"Skorun: {_score}\nYeniden başlatmak için ENTER / SPACE";
+            : $"Skorun: {_score}   ·   Rekor: {_highScore}\nYeniden başlatmak için ENTER / SPACE";
 
         DrawCentered(g, title, titleFont, white, -40);
         DrawCentered(g, info, infoFont, white, 20);
