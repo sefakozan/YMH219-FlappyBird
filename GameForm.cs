@@ -14,6 +14,7 @@ public partial class GameForm : Form
 
     private readonly Random _random = new();
     private readonly List<Pipe> _pipes = new();
+    private readonly SoundEffects _sounds = new();
     private Bird _bird = null!;
 
     private GameState _state = GameState.Ready;
@@ -101,6 +102,7 @@ public partial class GameForm : Form
             {
                 pipe.Scored = true;
                 _score++;
+                _sounds.PlayScore();
             }
 
             // Ekran dışına çıkan engeli en sağdaki engelin arkasına taşı.
@@ -132,6 +134,11 @@ public partial class GameForm : Form
         {
             _highScore = _score;
             HighScoreStore.Save(_highScore);
+            _sounds.PlayNewRecord();
+        }
+        else
+        {
+            _sounds.PlayGameOver();
         }
     }
 
@@ -161,6 +168,12 @@ public partial class GameForm : Form
             case Keys.NumPad2:
             case Keys.NumPad3:
                 SelectDifficulty(e.KeyCode);
+                e.Handled = true;
+                break;
+
+            case Keys.M:
+                // Sesi aç / kapat
+                _sounds.Toggle();
                 e.Handled = true;
                 break;
         }
@@ -262,7 +275,8 @@ public partial class GameForm : Form
         g.DrawString(text, font, brush, 12, 10);
 
         using var smallFont = new Font("Segoe UI", 11, FontStyle.Regular);
-        string hs = $"Rekor: {_highScore}   ·   Zorluk: {_difficulty.Name}";
+        string sound = _sounds.Enabled ? "Açık" : "Kapalı";
+        string hs = $"Rekor: {_highScore}   ·   Zorluk: {_difficulty.Name}   ·   Ses (M): {sound}";
         g.DrawString(hs, smallFont, brush, 12, 42);
     }
 
