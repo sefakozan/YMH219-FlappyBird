@@ -10,15 +10,14 @@ namespace YMH219_FlappyBird;
 public partial class GameForm : Form
 {
     private const int GroundHeight = 48;
-    private const int PipeGapHeight = 160;
     private const int PipeSpacing = 220;   // engeller arası yatay mesafe
-    private const float BaseSpeed = 3.0f;
 
     private readonly Random _random = new();
     private readonly List<Pipe> _pipes = new();
     private Bird _bird = null!;
 
     private GameState _state = GameState.Ready;
+    private DifficultyLevel _difficulty = DifficultyLevel.Normal;
     private int _score;
     private int _highScore;
 
@@ -33,8 +32,11 @@ public partial class GameForm : Form
     /// <summary>Çarpışma hesapları için zemin üstü çizgisinin Y değeri.</summary>
     private int GroundTop => ClientSize.Height - GroundHeight;
 
-    /// <summary>Skora göre artan oyun hızı (isteğe bağlı geliştirme).</summary>
-    private float CurrentSpeed => BaseSpeed + _score * 0.15f;
+    /// <summary>Seçili zorluğa ve skora göre artan oyun hızı (isteğe bağlı geliştirme).</summary>
+    private float CurrentSpeed => _difficulty.SpeedFor(_score);
+
+    /// <summary>Seçili zorluğa göre engel boşluğu yüksekliği.</summary>
+    private int PipeGapHeight => _difficulty.GapHeight;
 
     /// <summary>Oyunu başlangıç durumuna (hazır ekranı) getirir.</summary>
     private void ResetGame()
@@ -151,7 +153,35 @@ public partial class GameForm : Form
                 ResetGame();
                 e.Handled = true;
                 break;
+
+            case Keys.D1:
+            case Keys.D2:
+            case Keys.D3:
+            case Keys.NumPad1:
+            case Keys.NumPad2:
+            case Keys.NumPad3:
+                SelectDifficulty(e.KeyCode);
+                e.Handled = true;
+                break;
         }
+    }
+
+    /// <summary>1/2/3 tuşlarıyla zorluk seçimi. Yalnızca oyun aktif değilken yapılabilir.</summary>
+    private void SelectDifficulty(Keys key)
+    {
+        if (_state == GameState.Running)
+        {
+            return;
+        }
+
+        int index = key switch
+        {
+            Keys.D1 or Keys.NumPad1 => 0,
+            Keys.D2 or Keys.NumPad2 => 1,
+            _ => 2
+        };
+        _difficulty = DifficultyLevel.All[index];
+        ResetGame(); // engeller yeni boşluk yüksekliğiyle yeniden oluşturulur
     }
 
     private void HandleFlapKey()
@@ -232,7 +262,7 @@ public partial class GameForm : Form
         g.DrawString(text, font, brush, 12, 10);
 
         using var smallFont = new Font("Segoe UI", 11, FontStyle.Regular);
-        string hs = $"Rekor: {_highScore}";
+        string hs = $"Rekor: {_highScore}   ·   Zorluk: {_difficulty.Name}";
         g.DrawString(hs, smallFont, brush, 12, 42);
     }
 
@@ -252,7 +282,7 @@ public partial class GameForm : Form
 
         string title = _state == GameState.Ready ? "FLAPPY BIRD" : "GAME OVER";
         string info = _state == GameState.Ready
-            ? "Başlamak için SPACE / YUKARI tuşuna bas"
+            ? $"Zorluk: {_difficulty.Name}  (1: Kolay · 2: Normal · 3: Zor)\nBaşlamak için SPACE / YUKARI tuşuna bas"
             : $"Skorun: {_score}   ·   Rekor: {_highScore}\nYeniden başlatmak için ENTER / SPACE";
 
         DrawCentered(g, title, titleFont, white, -40);
