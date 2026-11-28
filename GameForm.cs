@@ -10,7 +10,12 @@ namespace YMH219_FlappyBird;
 public partial class GameForm : Form
 {
     private const int GroundHeight = 48;
+    private const int PipeGapHeight = 160;
+    private const int PipeSpacing = 220;   // engeller arası yatay mesafe
+    private const float BaseSpeed = 3.0f;
 
+    private readonly Random _random = new();
+    private readonly List<Pipe> _pipes = new();
     private Bird _bird = null!;
 
     private GameState _state = GameState.Ready;
@@ -30,6 +35,26 @@ public partial class GameForm : Form
     {
         _state = GameState.Ready;
         _bird = new Bird(ClientSize.Width / 4f, ClientSize.Height / 2f);
+
+        _pipes.Clear();
+        int firstX = ClientSize.Width + 40;
+        for (int i = 0; i < 3; i++)
+        {
+            _pipes.Add(new Pipe(firstX + i * PipeSpacing, RandomGapTop(), PipeGapHeight, GroundTop));
+        }
+    }
+
+    /// <summary>Bir engelin geçiş boşluğu için geçerli rastgele bir üst konum üretir.</summary>
+    private int RandomGapTop()
+    {
+        const int margin = 60;
+        int min = margin;
+        int max = GroundTop - PipeGapHeight - margin;
+        if (max < min)
+        {
+            max = min; // çok küçük ekranlarda güvenli varsayılan
+        }
+        return _random.Next(min, max + 1);
     }
 
     private void GameTimer_Tick(object? sender, EventArgs e)
@@ -41,7 +66,7 @@ public partial class GameForm : Form
         Invalidate();
     }
 
-    /// <summary>Bir oyun adımında kuşun fiziğini günceller.</summary>
+    /// <summary>Bir oyun adımında fizik, hareket ve çarpışmayı günceller.</summary>
     private void UpdateWorld()
     {
         _bird.ApplyGravity();
@@ -50,6 +75,31 @@ public partial class GameForm : Form
         if (_bird.Y < 0)
         {
             _bird.Reset(0);
+        }
+
+        float speed = BaseSpeed;
+        float rightmost = float.MinValue;
+        foreach (Pipe pipe in _pipes)
+        {
+            pipe.Move(speed);
+            rightmost = Math.Max(rightmost, pipe.X);
+        }
+
+        foreach (Pipe pipe in _pipes)
+        {
+            // Ekran dışına çıkan engeli en sağdaki engelin arkasına taşı.
+            if (pipe.IsOffScreen)
+            {
+                rightmost += PipeSpacing;
+                pipe.Recycle(rightmost, RandomGapTop());
+            }
+
+            // Çarpışma kontrolü.
+            if (pipe.CollidesWith(_bird.Bounds))
+            {
+                EndGame();
+                return;
+            }
         }
 
         // Zemine çarpma.
@@ -110,8 +160,22 @@ public partial class GameForm : Form
         Graphics g = e.Graphics;
         g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
 
+        DrawPipes(g);
         DrawGround(g);
         DrawBird(g);
+    }
+
+    private void DrawPipes(Graphics g)
+    {
+        using var body = new SolidBrush(Color.FromArgb(76, 175, 80));
+        using var edge = new Pen(Color.FromArgb(56, 142, 60), 3);
+        foreach (Pipe pipe in _pipes)
+        {
+            g.FillRectangle(body, pipe.TopRect);
+            g.DrawRectangle(edge, pipe.TopRect);
+            g.FillRectangle(body, pipe.BottomRect);
+            g.DrawRectangle(edge, pipe.BottomRect);
+        }
     }
 
     private void DrawGround(Graphics g)
