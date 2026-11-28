@@ -1,0 +1,26 @@
+# Visual Studio / .NET build çıktıları
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Rider / VS Code
+.idea/
+.vscode/
+
+# Build & publish
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+publish/
+*.dll
+*.exe
+*.pdb
+
+# İşletim sistemi
+.DS_Store
+Thumbs.db
