@@ -29,6 +29,8 @@ dotnet run --project YMH219-FlappyBird.csproj
 - **SPACE** veya **YUKARI OK**: Kuşu zıplat / oyunu başlat.
 - Kuş yer çekimiyle aşağı iner; engellere veya zemine çarparsan oyun biter.
 - **ENTER** veya **F2**: Yeni oyun / yeniden başlat.
+- **1 / 2 / 3**: Zorluk seviyesi seçimi (Kolay / Normal / Zor) — oyun başlamadan önce.
+- **M**: Ses efektlerini aç / kapat.
 
 ## Uygulamanın Temel Özellikleri
 
@@ -45,6 +47,10 @@ dotnet run --project YMH219-FlappyBird.csproj
 
 - En yüksek skor yerel bir dosyada saklanır (`HighScoreStore`).
 - Skor arttıkça oyun hızı kademeli olarak artar.
+- Üç zorluk seviyesi (`DifficultyLevel`): Kolay, Normal, Zor. Seviye; başlangıç hızını,
+  engel boşluğunu ve skora bağlı hız artışını belirler.
+- Ses efektleri (`SoundEffects`): engel geçildiğinde, oyun bittiğinde ve yeni rekor
+  kırıldığında Windows sistem sesleri çalınır; **M** tuşu ile kapatılabilir.
 
 ## Proje Yapısı
 
@@ -56,6 +62,8 @@ YMH219-FlappyBird/
 ├── Bird.cs                 # Oyuncu (kuş) sınıfı
 ├── Pipe.cs                 # Engel (boru çifti) sınıfı
 ├── GameState.cs            # Oyun durumu enum'u
+├── DifficultyLevel.cs      # Zorluk seviyeleri (Kolay/Normal/Zor)
+├── SoundEffects.cs         # Ses efektleri
 ├── HighScoreStore.cs       # Rekor skorun dosyada saklanması
 └── screenshots/            # Ekran görüntüleri
 ```
@@ -68,6 +76,8 @@ YMH219-FlappyBird/
 | `Pipe` | Engelin hareketi, geri dönüşümü ve çarpışma alanları |
 | `GameState` | Oyun durumu (Ready / Running / GameOver) |
 | `HighScoreStore` | En yüksek skorun dosyada saklanması |
+| `DifficultyLevel` | Zorluk seviyesine göre hız ve engel boşluğu ayarları |
+| `SoundEffects` | Ses efektlerinin çalınması ve açılıp kapatılması |
 | `GameForm` | Oyun döngüsü, çizim, giriş ve skor yönetimi |
 
 ## Ekran Görüntüleri
@@ -79,7 +89,8 @@ YMH219-FlappyBird/
 ## Bilinen Sınırlamalar / Geliştirme Notları
 
 - Form sabit boyutludur (480×640); yeniden boyutlandırma desteklenmez.
-- Ses efekti bulunmamaktadır.
+- Ses efektleri ek dosya gerektirmemesi için Windows sistem seslerini kullanır.
+- En yüksek skor tüm zorluk seviyeleri için ortak tutulur.
 
 ## Öğrenci Bilgileri
 
