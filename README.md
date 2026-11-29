@@ -37,7 +37,8 @@ dotnet run --project YMH219-FlappyBird.csproj
 - Kuş klavye ile yukarı hareket eder, yer çekimiyle aşağı iner.
 - En az iki (varsayılan üç) engel sağdan sola hareket eder; ekran dışına çıkan
   engeller otomatik olarak yeniden konumlandırılır.
-- Engele veya zemine çarpınca oyun durur ve **Game Over** bilgisi gösterilir.
+- Engele veya zemine çarpınca oyun durur; skor, en iyi skor ve madalyanın yer aldığı
+  **Oyun Bitti** kartı gösterilir.
 - Her geçilen engel için skor artar.
 - Yeni Oyun / Yeniden Başlat desteklenir.
 - Hız, skor ve oyun durumu sınıf alanları/özellikleri ile yönetilir
@@ -52,12 +53,21 @@ dotnet run --project YMH219-FlappyBird.csproj
 - Ses efektleri (`SoundEffects`): engel geçildiğinde, oyun bittiğinde ve yeni rekor
   kırıldığında Windows sistem sesleri çalınır; **M** tuşu ile kapatılabilir.
 
+### Görünüm
+
+- Tüm çizim `GameRenderer` sınıfında, GDI+ ile yapılır (harici görsel dosyası kullanılmaz).
+- Gökyüzü renk geçişi, güneş, bulutlar ve iki katman tepe farklı hızlarda kayar (parallax).
+- Borular gölgeli gövde ve geniş ağız kısmıyla, zemin ise kayan çizgilerle çizilir.
+- Kuş kanat çırpar ve hızına göre eğilir: yükselirken yukarı, düşerken aşağı bakar.
+- Başlangıç ekranında zorluk seçimi, oyun sonunda skora göre bronz / gümüş / altın madalya gösterilir.
+
 ## Proje Yapısı
 
 ```
 YMH219-FlappyBird/
 ├── Program.cs              # Uygulamanın giriş noktası
-├── GameForm.cs             # Oyun döngüsü, giriş, çizim
+├── GameForm.cs             # Oyun döngüsü, giriş ve skor
+├── GameRenderer.cs         # Sahnenin çizimi (arka plan, borular, kuş, kartlar)
 ├── GameForm.Designer.cs    # Form ve Timer ayarları
 ├── Bird.cs                 # Oyuncu (kuş) sınıfı
 ├── Pipe.cs                 # Engel (boru çifti) sınıfı
@@ -78,13 +88,14 @@ YMH219-FlappyBird/
 | `HighScoreStore` | En yüksek skorun dosyada saklanması |
 | `DifficultyLevel` | Zorluk seviyesine göre hız ve engel boşluğu ayarları |
 | `SoundEffects` | Ses efektlerinin çalınması ve açılıp kapatılması |
-| `GameForm` | Oyun döngüsü, çizim, giriş ve skor yönetimi |
+| `GameRenderer` | Sahnenin çizimi: arka plan, borular, zemin, kuş animasyonu, skor ve kartlar |
+| `GameForm` | Oyun döngüsü, giriş ve skor yönetimi; çizimi `GameRenderer`'a bırakır |
 
 ## Ekran Görüntüleri
 
-| Oyun ekranı | Game Over ekranı |
-|-------------|------------------|
-| ![Oyun ekranı](screenshots/oyun.png) | ![Game Over ekranı](screenshots/gameover.png) |
+| Başlangıç ekranı | Oyun ekranı | Oyun bitti |
+|---|---|---|
+| ![Başlangıç ekranı](screenshots/baslangic.png) | ![Oyun ekranı](screenshots/oyun.png) | ![Oyun bitti](screenshots/gameover.png) |
 
 ## Bilinen Sınırlamalar / Geliştirme Notları
 
