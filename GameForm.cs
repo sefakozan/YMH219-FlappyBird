@@ -36,7 +36,11 @@ public partial class GameForm : Form
         _highScore = HighScoreStore.Load();
         ResetGame();
         gameTimer.Start();
-        FormClosed += (_, _) => _renderer.Dispose();
+        FormClosed += (_, _) =>
+        {
+            _renderer.Dispose();
+            _sounds.Dispose();
+        };
     }
 
     /// <summary>Çarpışma hesapları için zemin üstü çizgisinin Y değeri.</summary>
