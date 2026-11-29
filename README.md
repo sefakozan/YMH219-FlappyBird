@@ -1,6 +1,6 @@
 # YMH219 · Flappy Bird Benzeri Masaüstü Oyunu
 
-Nesne Tabanlı Programlama (YMH 219) dersi ek uygulama ödevi (3. Ödev) kapsamında
+Nesne Tabanlı Programlama (YMH 219) dersi ek uygulama ödevi (1. Ödev) kapsamında
 geliştirilmiş, Windows Forms tabanlı basit bir Flappy Bird oyunudur. Oyunda
 zamanlayıcı ile kurulan bir oyun döngüsü, klavye olayları, çarpışma kontrolü ve
 nesne tabanlı bir durum yönetimi gösterilmektedir.
