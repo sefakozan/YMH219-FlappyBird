@@ -138,7 +138,15 @@ public sealed class GameRenderer : IDisposable
         {
             g.FillEllipse(glow, mx - 22, my - 22, 104, 104);
             g.FillEllipse(moon, mx, my, 60, 60);
-            g.FillEllipse(_nightBrush!, mx + 18, my - 8, 58, 58);
+
+            // Hilali oluşturan daire yalnızca ayın içine çizilir; hale bozulmaz.
+            using var moonClip = new GraphicsPath();
+            moonClip.AddEllipse(mx, my, 60, 60);
+            GraphicsState state = g.Save();
+            g.SetClip(moonClip);
+            using var shade = new SolidBrush(Color.FromArgb(236, 32, 22, 70));
+            g.FillEllipse(shade, mx + 18, my - 8, 58, 58);
+            g.Restore(state);
         }
 
         DrawSkyline(g, size.Width, groundTop, scroll * 0.2f, 120, 250, 64, CityFar,
