@@ -193,6 +193,12 @@ public partial class GameForm : Form
                 _sounds.Toggle();
                 e.Handled = true;
                 break;
+
+            case Keys.N:
+                // Gündüz / gece (neon şehir) teması
+                _renderer.NightMode = !_renderer.NightMode;
+                e.Handled = true;
+                break;
         }
     }
 
@@ -239,7 +245,7 @@ public partial class GameForm : Form
         Graphics g = e.Graphics;
         GameRenderer.Prepare(g);
 
-        _renderer.DrawBackground(g, ClientSize, GroundTop, _scroll);
+        _renderer.DrawBackground(g, ClientSize, GroundTop, _scroll, _frame);
         foreach (Pipe pipe in _pipes)
         {
             _renderer.DrawPipe(g, pipe);
