@@ -51,8 +51,9 @@ dotnet run --project YMH219-FlappyBird.csproj
 - Skor arttıkça oyun hızı kademeli olarak artar.
 - Üç zorluk seviyesi (`DifficultyLevel`): Kolay, Normal, Zor. Seviye; başlangıç hızını,
   engel boşluğunu ve skora bağlı hız artışını belirler.
-- Ses efektleri (`SoundEffects`): engel geçildiğinde, oyun bittiğinde ve yeni rekor
-  kırıldığında Windows sistem sesleri çalınır; **M** tuşu ile kapatılabilir.
+- Ses efektleri (`SoundEffects`): engel geçildiğinde ince bir zil, oyun bittiğinde yumuşak
+  alçalan notalar, yeni rekorda yükselen bir arpej çalar; **M** tuşu ile kapatılabilir.
+  Sesler `ToneSynth` sınıfında kod ile (sinüs dalgası + harmonikler) bellekte WAV olarak üretilir.
 
 ### Görünüm
 
@@ -77,6 +78,7 @@ YMH219-FlappyBird/
 ├── GameState.cs            # Oyun durumu enum'u
 ├── DifficultyLevel.cs      # Zorluk seviyeleri (Kolay/Normal/Zor)
 ├── SoundEffects.cs         # Ses efektleri
+├── ToneSynth.cs            # Zil tınısında seslerin kodla üretilmesi (WAV)
 ├── HighScoreStore.cs       # Rekor skorun dosyada saklanması
 └── screenshots/            # Ekran görüntüleri
 ```
@@ -91,6 +93,7 @@ YMH219-FlappyBird/
 | `HighScoreStore` | En yüksek skorun dosyada saklanması |
 | `DifficultyLevel` | Zorluk seviyesine göre hız ve engel boşluğu ayarları |
 | `SoundEffects` | Ses efektlerinin çalınması ve açılıp kapatılması |
+| `ToneSynth` | Notalardan yumuşak zil tınısında WAV sesi üretir |
 | `GameRenderer` | Sahnenin çizimi: arka plan, borular, zemin, kuş animasyonu, skor ve kartlar |
 | `GameForm` | Oyun döngüsü, giriş ve skor yönetimi; çizimi `GameRenderer`'a bırakır |
 
@@ -107,7 +110,7 @@ YMH219-FlappyBird/
 ## Bilinen Sınırlamalar / Geliştirme Notları
 
 - Form sabit boyutludur (480×640); yeniden boyutlandırma desteklenmez.
-- Ses efektleri ek dosya gerektirmemesi için Windows sistem seslerini kullanır.
+- Sesler `SoundPlayer` ile çalındığı için aynı anda yalnızca bir efekt duyulur.
 - En yüksek skor tüm zorluk seviyeleri için ortak tutulur.
 
 ## Öğrenci Bilgileri
