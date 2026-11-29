@@ -31,6 +31,7 @@ dotnet run --project YMH219-FlappyBird.csproj
 - **ENTER** veya **F2**: Yeni oyun / yeniden başlat.
 - **1 / 2 / 3**: Zorluk seviyesi seçimi (Kolay / Normal / Zor) — oyun başlamadan önce.
 - **M**: Ses efektlerini aç / kapat.
+- **N**: Gündüz ve gece (neon şehir) teması arasında geçiş.
 
 ## Uygulamanın Temel Özellikleri
 
@@ -60,6 +61,8 @@ dotnet run --project YMH219-FlappyBird.csproj
 - Borular gölgeli gövde ve geniş ağız kısmıyla, zemin ise kayan çizgilerle çizilir.
 - Kuş kanat çırpar ve hızına göre eğilir: yükselirken yukarı, düşerken aşağı bakar.
 - Başlangıç ekranında zorluk seçimi, oyun sonunda skora göre bronz / gümüş / altın madalya gösterilir.
+- **Gece modu (N):** yanıp sönen yıldızlar, hilal ay, pencereleri ışıklı gökdelen siluetleri;
+  borular neon ışıklı tüplere, zemin neon çizgili bir yola dönüşür. Kartlar da koyu temaya geçer.
 
 ## Proje Yapısı
 
@@ -96,6 +99,10 @@ YMH219-FlappyBird/
 | Başlangıç ekranı | Oyun ekranı | Oyun bitti |
 |---|---|---|
 | ![Başlangıç ekranı](screenshots/baslangic.png) | ![Oyun ekranı](screenshots/oyun.png) | ![Oyun bitti](screenshots/gameover.png) |
+
+| Gece modu – başlangıç | Gece modu – oyun |
+|---|---|
+| ![Gece modu başlangıç](screenshots/gece-baslangic.png) | ![Gece modu oyun](screenshots/gece.png) |
 
 ## Bilinen Sınırlamalar / Geliştirme Notları
 
