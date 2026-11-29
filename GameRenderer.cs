@@ -303,7 +303,7 @@ public sealed class GameRenderer : IDisposable
         DrawOutlinedText(g, "FLAPPY BIRD", _titleFont, new PointF(size.Width / 2f, size.Height * 0.22f),
             Color.FromArgb(255, 220, 80), 7f);
 
-        var card = new RectangleF(size.Width / 2f - 170, size.Height * 0.52f, 340, 150);
+        var card = new RectangleF(size.Width / 2f - 170, size.Height * 0.61f, 340, 150);
         DrawCard(g, card);
 
         using var text = new SolidBrush(CardText);
