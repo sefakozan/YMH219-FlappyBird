@@ -15,12 +15,20 @@ public partial class GameForm : Form
     private readonly Random _random = new();
     private readonly List<Pipe> _pipes = new();
     private readonly SoundEffects _sounds = new();
+    private readonly GameRenderer _renderer = new();
     private Bird _bird = null!;
 
     private GameState _state = GameState.Ready;
     private DifficultyLevel _difficulty = DifficultyLevel.Normal;
     private int _score;
     private int _highScore;
+    private bool _newRecord;
+
+    /// <summary>Arka plan ve zeminin kayma miktarı (yalnızca görsel; parallax için).</summary>
+    private float _scroll;
+
+    /// <summary>Kanat çırpma ve süzülme animasyonları için kare sayacı.</summary>
+    private int _frame;
 
     public GameForm()
     {
@@ -28,6 +36,7 @@ public partial class GameForm : Form
         _highScore = HighScoreStore.Load();
         ResetGame();
         gameTimer.Start();
+        FormClosed += (_, _) => _renderer.Dispose();
     }
 
     /// <summary>Çarpışma hesapları için zemin üstü çizgisinin Y değeri.</summary>
@@ -43,6 +52,7 @@ public partial class GameForm : Form
     private void ResetGame()
     {
         _score = 0;
+        _newRecord = false;
         _state = GameState.Ready;
         _bird = new Bird(ClientSize.Width / 4f, ClientSize.Height / 2f);
 
@@ -69,9 +79,15 @@ public partial class GameForm : Form
 
     private void GameTimer_Tick(object? sender, EventArgs e)
     {
+        _frame++;
         if (_state == GameState.Running)
         {
+            _scroll += CurrentSpeed;
             UpdateWorld();
+        }
+        else if (_state == GameState.Ready)
+        {
+            _scroll += 1.5f; // başlangıç ekranında arka plan yavaşça kayar
         }
         Invalidate();
     }
@@ -133,6 +149,7 @@ public partial class GameForm : Form
         if (_score > _highScore)
         {
             _highScore = _score;
+            _newRecord = true;
             HighScoreStore.Save(_highScore);
             _sounds.PlayNewRecord();
         }
@@ -220,96 +237,29 @@ public partial class GameForm : Form
     {
         base.OnPaint(e);
         Graphics g = e.Graphics;
-        g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+        GameRenderer.Prepare(g);
 
-        DrawPipes(g);
-        DrawGround(g);
-        DrawBird(g);
-        DrawHud(g);
-        DrawOverlay(g);
-    }
-
-    private void DrawPipes(Graphics g)
-    {
-        using var body = new SolidBrush(Color.FromArgb(76, 175, 80));
-        using var edge = new Pen(Color.FromArgb(56, 142, 60), 3);
+        _renderer.DrawBackground(g, ClientSize, GroundTop, _scroll);
         foreach (Pipe pipe in _pipes)
         {
-            g.FillRectangle(body, pipe.TopRect);
-            g.DrawRectangle(edge, pipe.TopRect);
-            g.FillRectangle(body, pipe.BottomRect);
-            g.DrawRectangle(edge, pipe.BottomRect);
+            _renderer.DrawPipe(g, pipe);
         }
-    }
+        _renderer.DrawGround(g, ClientSize, GroundTop, GroundHeight, _scroll);
 
-    private void DrawGround(Graphics g)
-    {
-        using var ground = new SolidBrush(Color.FromArgb(222, 184, 135));
-        using var grass = new SolidBrush(Color.FromArgb(124, 179, 66));
-        g.FillRectangle(ground, 0, GroundTop, ClientSize.Width, GroundHeight);
-        g.FillRectangle(grass, 0, GroundTop, ClientSize.Width, 8);
-    }
+        // Başlangıç ekranında kuş olduğu yerde hafifçe süzülür.
+        float bob = _state == GameState.Ready ? (float)Math.Sin(_frame * 0.12) * 6f : 0f;
+        _renderer.DrawBird(g, _bird, _frame, bob, flapping: _state != GameState.GameOver);
 
-    private void DrawBird(Graphics g)
-    {
-        Rectangle b = _bird.Bounds;
-        using var body = new SolidBrush(Color.Gold);
-        using var outline = new Pen(Color.DarkGoldenrod, 2);
-        g.FillEllipse(body, b);
-        g.DrawEllipse(outline, b);
+        _renderer.DrawHud(g, ClientSize, _score, _highScore, _difficulty.Name, _sounds.Enabled,
+            showScore: _state == GameState.Running);
 
-        // Göz
-        using var eye = new SolidBrush(Color.White);
-        using var pupil = new SolidBrush(Color.Black);
-        g.FillEllipse(eye, b.Right - 14, b.Top + 6, 8, 8);
-        g.FillEllipse(pupil, b.Right - 11, b.Top + 8, 4, 4);
-    }
-
-    private void DrawHud(Graphics g)
-    {
-        using var font = new Font("Segoe UI", 16, FontStyle.Bold);
-        using var brush = new SolidBrush(Color.White);
-        using var shadow = new SolidBrush(Color.FromArgb(120, 0, 0, 0));
-        string text = $"Skor: {_score}";
-        g.DrawString(text, font, shadow, 13, 11);
-        g.DrawString(text, font, brush, 12, 10);
-
-        using var smallFont = new Font("Segoe UI", 11, FontStyle.Regular);
-        string sound = _sounds.Enabled ? "Açık" : "Kapalı";
-        string hs = $"Rekor: {_highScore}   ·   Zorluk: {_difficulty.Name}   ·   Ses (M): {sound}";
-        g.DrawString(hs, smallFont, brush, 12, 42);
-    }
-
-    private void DrawOverlay(Graphics g)
-    {
-        if (_state == GameState.Running)
+        if (_state == GameState.Ready)
         {
-            return;
+            _renderer.DrawReadyCard(g, ClientSize, _difficulty);
         }
-
-        using var dim = new SolidBrush(Color.FromArgb(110, 0, 0, 0));
-        g.FillRectangle(dim, ClientRectangle);
-
-        using var titleFont = new Font("Segoe UI", 24, FontStyle.Bold);
-        using var infoFont = new Font("Segoe UI", 12, FontStyle.Regular);
-        using var white = new SolidBrush(Color.White);
-
-        string title = _state == GameState.Ready ? "FLAPPY BIRD" : "GAME OVER";
-        string info = _state == GameState.Ready
-            ? $"Zorluk: {_difficulty.Name}  (1: Kolay · 2: Normal · 3: Zor)\nBaşlamak için SPACE / YUKARI tuşuna bas"
-            : $"Skorun: {_score}   ·   Rekor: {_highScore}\nYeniden başlatmak için ENTER / SPACE";
-
-        DrawCentered(g, title, titleFont, white, -40);
-        DrawCentered(g, info, infoFont, white, 20);
-    }
-
-    private void DrawCentered(Graphics g, string text, Font font, Brush brush, int yOffset)
-    {
-        SizeF size = g.MeasureString(text, font);
-        float x = (ClientSize.Width - size.Width) / 2f;
-        float y = (ClientSize.Height - size.Height) / 2f + yOffset;
-        var format = new StringFormat { Alignment = StringAlignment.Center };
-        g.DrawString(text, font, brush,
-            new RectangleF(0, y, ClientSize.Width, size.Height + 40), format);
+        else if (_state == GameState.GameOver)
+        {
+            _renderer.DrawGameOverCard(g, ClientSize, _score, _highScore, _newRecord);
+        }
     }
 }
