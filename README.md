@@ -1,18 +1,20 @@
-# YMH219 · Flappy Bird Benzeri Masaüstü Oyunu
+# Flappy Bird — C# Windows Forms Oyunu
+
+**YMH219 Nesne Tabanlı Programlama  ·  1. Ödev  ·  C# / .NET 8  ·  Windows Forms**
 
 Nesne Tabanlı Programlama (YMH 219) dersi ek uygulama ödevi (1. Ödev) kapsamında
 geliştirilmiş, Windows Forms tabanlı basit bir Flappy Bird oyunudur. Oyunda
 zamanlayıcı ile kurulan bir oyun döngüsü, klavye olayları, çarpışma kontrolü ve
 nesne tabanlı bir durum yönetimi gösterilmektedir.
 
-## Kullanılan Teknoloji / NuGet Paketleri
+## Kullanılan Teknolojiler ve NuGet Paketleri
 
 - C# / .NET 8 (`net8.0-windows`)
 - Windows Forms
 - GDI+ (System.Drawing) ile çizim
 - Ek NuGet paketi kullanılmamıştır.
 
-## Kurulum ve Çalıştırma Adımları
+## Kurulum ve Çalıştırma
 
 1. Projeyi Visual Studio 2022 (veya üzeri) ile `YMH219-FlappyBird.csproj` dosyasından açın.
 2. .NET 8 SDK yüklü olmalıdır.
@@ -24,7 +26,7 @@ Komut satırından çalıştırmak için:
 dotnet run --project YMH219-FlappyBird.csproj
 ```
 
-## Nasıl Oynanır?
+## Nasıl Oynanır
 
 - **SPACE** veya **YUKARI OK**: Kuşu zıplat / oyunu başlat.
 - Kuş yer çekimiyle aşağı iner; engellere veya zemine çarparsan oyun biter.
@@ -33,7 +35,7 @@ dotnet run --project YMH219-FlappyBird.csproj
 - **M**: Ses efektlerini aç / kapat.
 - **N**: Gündüz ve gece (neon şehir) teması arasında geçiş.
 
-## Uygulamanın Temel Özellikleri
+## Temel Özellikler
 
 - Kuş klavye ile yukarı hareket eder, yer çekimiyle aşağı iner.
 - En az iki (varsayılan üç) engel sağdan sola hareket eder; ekran dışına çıkan
@@ -45,7 +47,7 @@ dotnet run --project YMH219-FlappyBird.csproj
 - Hız, skor ve oyun durumu sınıf alanları/özellikleri ile yönetilir
   (`Bird`, `Pipe`, `GameState`, `GameForm`).
 
-### İsteğe Bağlı Geliştirmeler (eklendi)
+### İsteğe Bağlı Geliştirmeler
 
 - En yüksek skor yerel bir dosyada saklanır (`HighScoreStore`).
 - Skor arttıkça oyun hızı kademeli olarak artar.
@@ -107,7 +109,7 @@ YMH219-FlappyBird/
 |---|---|
 | ![Gece modu başlangıç](screenshots/gece-baslangic.png) | ![Gece modu oyun](screenshots/gece.png) |
 
-## Bilinen Sınırlamalar / Geliştirme Notları
+## Bilinen Sınırlamalar ve Geliştirme Notları
 
 - Form sabit boyutludur (480×640); yeniden boyutlandırma desteklenmez.
 - Sesler `SoundPlayer` ile çalındığı için aynı anda yalnızca bir efekt duyulur.
