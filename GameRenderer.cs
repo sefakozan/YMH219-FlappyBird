@@ -91,10 +91,14 @@ public sealed class GameRenderer : IDisposable
 
     private static void DrawCloud(Graphics g, Brush brush, float x, float y, float s)
     {
-        g.FillEllipse(brush, x, y + 12 * s, 60 * s, 34 * s);
-        g.FillEllipse(brush, x + 26 * s, y, 56 * s, 46 * s);
-        g.FillEllipse(brush, x + 60 * s, y + 10 * s, 52 * s, 36 * s);
-        g.FillRectangle(brush, x + 18 * s, y + 26 * s, 80 * s, 20 * s);
+        // Üst üste binen elipslerle yumuşak kenarlı bulut (tek path, tek renk geçişi)
+        using var path = new GraphicsPath();
+        path.AddEllipse(x, y + 14 * s, 54 * s, 32 * s);
+        path.AddEllipse(x + 24 * s, y, 56 * s, 44 * s);
+        path.AddEllipse(x + 58 * s, y + 10 * s, 50 * s, 34 * s);
+        path.AddEllipse(x + 16 * s, y + 20 * s, 76 * s, 28 * s);
+        path.FillMode = FillMode.Winding;
+        g.FillPath(brush, path);
     }
 
     private static void DrawHills(Graphics g, int width, int groundTop, float offset,
